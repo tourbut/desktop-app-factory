@@ -1,6 +1,6 @@
 ---
 name: html-to-desktop
-description: 간단한 HTML/CSS/JS 페이지를 Wails v2 Windows 데스크톱 앱(.exe, 선택적으로 NSIS 설치 파일)으로 만든다. 빌드 환경(Go, Wails CLI, WebView2)이 없으면 먼저 설치한다. "HTML을 앱으로", "데스크톱 앱으로 만들어줘", "exe로 만들어줘", "Wails로 패키징" 같은 요청에 사용한다. Windows에서 Windows용으로만 빌드한다.
+description: 간단한 HTML/CSS/JS 페이지를 Wails v2 Windows 데스크톱 앱(.exe, 선택적으로 NSIS 설치 파일)으로 만든다. 빌드 환경(Go, Wails CLI, WebView2)을 먼저 점검하고, 빠진 것은 사용자가 설치하도록 안내한다. "HTML을 앱으로", "데스크톱 앱으로 만들어줘", "exe로 만들어줘", "Wails로 패키징" 같은 요청에 사용한다. Windows에서 Windows용으로만 빌드한다.
 ---
 
 # HTML → Windows 데스크톱 앱 (Wails v2)
@@ -22,19 +22,10 @@ powershell -ExecutionPolicy Bypass -File "<SKILL_DIR>/scripts/setup-windows.ps1"
 
 `READY`면 2단계로 간다. `MISSING: ...`이면:
 
-1. 출력된 항목별 줄을 그대로 보여주며 **무엇이 없고 무엇을 설치할지 안내하고 설치 동의를 받는다.** 시스템에 프로그램을 설치하는 작업이다.
-   - `go`: Go 1.26 이상 (약 300MB). Wails v2.17.1이 Go 1.26을 요구한다.
-     - winget이 있으면 `GoLang.Go`(MSI)로 설치한다. 관리자 권한(UAC) 창이 뜨면 사용자가 "예"를 눌러야 한다고 미리 알린다.
-     - winget이 없거나 winget 설치가 실패하면(UAC 거부 등) go.dev의 공식 zip을 SHA256으로 검증해 `%LOCALAPPDATA%\Programs\Go`에 설치하고 사용자 PATH에 등록한다. 관리자 권한이 필요 없다.
-   - `wails`: Wails CLI v2.17.1. `go install`로 `%USERPROFILE%\go\bin`에 설치한다. 관리자 권한 불필요, 약 1~2분.
-   - `webview2`: Microsoft Edge WebView2 런타임 (Windows 11은 보통 이미 있음). winget이 없으면 Microsoft 공식 설치 파일을 내려받아 서명을 확인한 뒤 실행한다.
-   - `nsis`: `-Nsis`로 점검했을 때만 나온다. 설치 파일(setup.exe)을 만들 때만 필요. winget이 없으면 직접 설치하도록 안내한다.
-2. 동의하면 같은 스크립트를 `-Install`로 실행한다(설치 파일도 만들려면 `-Install -Nsis`). 다운로드가 있어 오래 걸리므로 timeout을 최대(600000ms)로 준다.
-3. 스크립트가 설치 후 스스로 다시 점검한다. 마지막 줄이 `READY`면 2단계로 간다.
-4. 여전히 `MISSING`이면:
-   - `go`/`wails`만 남았고 방금 설치했다면 PATH 반영 문제다. 새 터미널(또는 Claude Code 재시작)을 요청한 뒤 1단계부터 다시 한다.
-   - 다운로드 실패(`curl exit ...`)면 인터넷·사내 프록시를 확인하도록 안내한다.
-   - 사용자가 직접 설치하길 원하면 https://go.dev/dl/ (Go), https://developer.microsoft.com/microsoft-edge/webview2/ (WebView2) 링크를 주고, 설치 후 다시 점검한다.
+1. 출력된 항목별 줄을 그대로 보여주며 무엇이 없는지 알린다. 필요한 것: Go 1.26 이상(Wails v2.17.1이 요구), Wails CLI v2.17.1, WebView2 런타임, (설치 파일을 만들 때만) NSIS.
+2. **설치 명령을 직접 실행하지 않는다.** 플러그인 루트의 `README.md`(`<SKILL_DIR>/../../README.md`) "Prerequisites" 절을 읽고, 빠진 항목의 설치 방법을 사용자에게 보여준다. 사용자가 직접 설치한다.
+3. 사용자가 설치를 마쳤다고 하면 1단계를 다시 실행한다. `READY`면 2단계로 간다.
+4. 설치했는데도 `go`/`wails`가 `MISSING`이면 PATH 반영 문제다. 새 터미널(또는 Claude Code 재시작)을 요청한 뒤 다시 점검한다.
 
 Rust, Visual Studio C++ 빌드 도구, Node.js는 필요 없다. `wails doctor`가 Node/npm을 보여줘도 이 스킬에서는 쓰지 않는다.
 
@@ -48,7 +39,7 @@ Rust, Visual Studio C++ 빌드 도구, Node.js는 필요 없다. `wails doctor`�
 
 ## 2-1. 데스크톱 앱답게 디자인 다듬기
 
-사용자가 "그대로 패키징만"을 원하면 건너뛴다. 아니면 HTML을 바꾸기 전에 무엇을 바꿀지 알리고 진행한다. 의존성으로 설치되는 스킬을 쓴다:
+사용자가 "그대로 패키징만"을 원하면 건너뛴다. 아니면 HTML을 바꾸기 전에 무엇을 바꿀지 알리고 진행한다. 아래 디자인 스킬이 설치돼 있으면 쓴다(없으면 README "Recommended companions"를 알려주고, 이 단계는 직접 판단으로 진행한다):
 
 - `ui-ux-pro-max`: 앱 성격에 맞는 스타일·팔레트·폰트 조합을 고른다.
 - `frontend-design`: 템플릿 티가 나지 않게 미적 방향을 정한다.
@@ -130,7 +121,7 @@ powershell -ExecutionPolicy Bypass -File "<SKILL_DIR>/scripts/screenshot.ps1" -E
 
 ### (선택) 설치 파일
 
-사용자가 설치 파일을 원하면 1단계를 `-Nsis`로 점검·설치한 뒤:
+사용자가 설치 파일을 원하면 1단계를 `-Nsis`로 점검한 뒤(NSIS가 없으면 README "Prerequisites"대로 사용자가 설치한다):
 ```powershell
 wails build -nsis   # build/bin/<slug>-amd64-installer.exe
 ```
@@ -147,12 +138,12 @@ wails build -nsis   # build/bin/<slug>-amd64-installer.exe
 ## 문제 해결
 
 - `wails: command not found` / `'wails'은(는) ... 아닙니다`: `%USERPROFILE%\go\bin`이 PATH에 없다. 새 터미널을 열거나 전체 경로로 실행한다.
-- `go: go.mod requires go >= 1.26.0`: Go가 낮다. 1단계를 `-Install`로 다시 실행한다.
+- `go: go.mod requires go >= 1.26.0`: Go가 낮다. README "Prerequisites"대로 사용자가 Go를 올린 뒤 1단계로 다시 점검한다.
 - 설치 후에도 `go version`이 옛 버전: PATH에서 옛 Go가 앞에 있다. 새 터미널을 열고, 그래도 같으면 옛 Go를 제거하도록 안내한다.
-- `curl exit ...` / `go mod tidy` 실패 / 빌드 중 모듈 다운로드 실패: 인터넷·사내 프록시 문제. `go env -w GOPROXY=...`로 사내 프록시를 지정하거나 재시도한다.
+- `go mod tidy` 실패 / 빌드 중 모듈 다운로드 실패: 인터넷·사내 프록시 문제. 재시도하거나, 사용자에게 사내 Go 모듈 프록시(GOPROXY) 설정을 확인하도록 안내한다.
 - 한글이 `ì•ˆë…•`처럼 깨짐: HTML에 `<meta charset="utf-8">`이 없거나 파일이 UTF-8이 아니다.
 - `window.go is undefined`: 브라우저로 `web/index.html`을 직접 열었다. Go 호출은 빌드된 앱(또는 `wails dev`) 안에서만 된다.
 - `Error: ... wails.json` 파싱 오류: BOM 있는 UTF-8로 저장됐다. BOM 없는 UTF-8로 다시 저장한다.
 - 앱이 바로 꺼짐 / 빈 창: WebView2 런타임 미설치. 1단계로 돌아간다.
-- `makensis` 없음(`-nsis`): NSIS 미설치. `setup-windows.ps1 -Install -Nsis`.
+- `makensis` 없음(`-nsis`): NSIS 미설치. README "Prerequisites"의 NSIS 설치 방법을 안내한다.
 - 백신이 새 exe를 막음 / SmartScreen 경고: 서명 안 된 exe라 생길 수 있다. "배포 시 알려줄 것"을 본다.

@@ -1,16 +1,23 @@
 {
   "name": "desktop-app-factory",
-  "owner": { "name": "tourbut" },
-  "description": "HTML 페이지를 데스크톱 앱으로 만드는 플러그인과 그 디자인 의존성",
+  "owner": {
+    "name": "tourbut"
+  },
+  "description": "A plugin that turns HTML pages into Windows desktop apps, plus its recommended design plugins",
   "plugins": [
     {
       "name": "desktop-app-factory",
       "source": "./",
-      "description": "HTML 페이지를 Wails Windows 데스크톱 앱으로 빌드하고, 필요한 빌드 환경을 자동으로 갖춘다."
+      "description": "Builds an HTML page into a Wails Windows desktop app. Checks the build environment and tells you how to install anything missing.",
+      "dependencies": [
+        "frontend-design",
+        "ui-ux-pro-max",
+        "impeccable"
+      ]
     },
     {
       "name": "frontend-design",
-      "description": "Anthropic 공식. 템플릿 티 나지 않는 미적 방향·타이포그래피 결정.",
+      "description": "Anthropic official. Aesthetic direction and typography decisions that avoid a templated look.",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/anthropics/claude-plugins-official.git",
@@ -21,13 +28,16 @@
     },
     {
       "name": "ui-ux-pro-max",
-      "description": "스타일·팔레트·폰트 조합·UX 가이드라인 검색 DB (nextlevelbuilder, MIT).",
-      "source": { "source": "github", "repo": "nextlevelbuilder/ui-ux-pro-max-skill" },
+      "description": "Searchable database of styles, palettes, font pairings, and UX guidelines (nextlevelbuilder, MIT).",
+      "source": {
+        "source": "github",
+        "repo": "nextlevelbuilder/ui-ux-pro-max-skill"
+      },
       "category": "design"
     },
     {
       "name": "impeccable",
-      "description": "디자인 critique/audit/polish 명령과 안티패턴 검출 (pbakaus, Apache-2.0).",
+      "description": "Design critique/audit/polish commands and anti-pattern detection (pbakaus, Apache-2.0).",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/pbakaus/impeccable.git",

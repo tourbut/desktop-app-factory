@@ -1,10 +1,26 @@
 {
   "name": "desktop-app-factory",
-  "version": "0.3.0",
-  "description": "간단한 HTML 페이지를 Wails v2 Windows 데스크톱 앱(.exe, 선택적으로 NSIS 설치 파일)으로 만든다. 빌드 환경(Go, Wails CLI, WebView2)이 없는 PC에서는 먼저 환경을 갖춘다. 디자인 스킬을 함께 쓴다.",
-  "author": { "name": "tourbut" },
+  "version": "0.4.0",
+  "description": "Turns a simple HTML/CSS/JS page into a Windows desktop app (.exe, optionally an NSIS installer) with Wails v2. Checks the build environment first (Go, Wails CLI, WebView2) and tells you how to install anything missing; it never installs software itself.",
+  "author": {
+    "name": "tourbut",
+    "url": "https://github.com/tourbut"
+  },
+  "homepage": "https://github.com/tourbut/desktop-app-factory",
   "repository": "https://github.com/tourbut/desktop-app-factory",
   "license": "MIT",
-  "keywords": ["wails", "windows", "desktop", "html", "packaging", "design"],
-  "dependencies": ["frontend-design", "ui-ux-pro-max", "impeccable"]
+  "keywords": [
+    "wails",
+    "windows",
+    "desktop",
+    "html",
+    "packaging",
+    "design"
+  ],
+  "network": {
+    "hosts": [
+      "proxy.golang.org",
+      "sum.golang.org"
+    ]
+  }
 }
