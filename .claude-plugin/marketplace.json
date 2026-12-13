@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "desktop-app-factory",
-      "source": "./",
+      "source": "./plugins/desktop-app-factory",
       "description": "Builds an HTML page into a Wails Windows desktop app. Checks the build environment and tells you how to install anything missing.",
       "dependencies": [
         "frontend-design",

@@ -1,6 +1,6 @@
 {
   "name": "desktop-app-factory",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Turns a simple HTML/CSS/JS page into a Windows desktop app (.exe, optionally an NSIS installer) with Wails v2. Checks the build environment first (Go, Wails CLI, WebView2) and tells you how to install anything missing; it never installs software itself.",
   "author": {
     "name": "tourbut",
@@ -17,10 +17,5 @@
     "packaging",
     "design"
   ],
-  "network": {
-    "hosts": [
-      "proxy.golang.org",
-      "sum.golang.org"
-    ]
-  }
+  "icon": "./.claude-plugin/icon.png"
 }

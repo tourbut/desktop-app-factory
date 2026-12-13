@@ -5,25 +5,34 @@ description: 간단한 HTML/CSS/JS 페이지를 Wails v2 Windows 데스크톱 �
 
 # HTML → Windows 데스크톱 앱 (Wails v2)
 
-이 스킬의 스크립트는 이 SKILL.md와 같은 폴더의 `scripts/` 안에, 프로젝트 틀은 `template/` 안에 있다. 아래 `<SKILL_DIR>`는 그 폴더의 절대 경로다.
+이 스킬의 스크립트와 프로젝트 틀은 파일이 아니라 이 SKILL.md 옆 `reference/` 문서 안의 코드 블록으로 들어 있다. 0단계에서 사용자 PC의 작업 폴더에 파일로 써서 쓴다. `<SKILL_DIR>`는 이 SKILL.md가 있는 폴더의 절대 경로, `<TOOLS>`는 0단계에서 만든 도구 폴더다.
 
 Windows 전용이다. macOS/Linux 사용자에게는 지원하지 않는다고 알린다.
 모든 명령은 PowerShell(또는 Bash 도구에서 `powershell -File ...`)로 실행한다.
+
+## 0. 도구 폴더 준비
+
+1. 도구 폴더를 정한다. 기본값: HTML 폴더 옆의 `daf-tools/`. 이미 있고 아래 파일이 다 있으면 다시 쓰지 않는다.
+2. 아래 문서를 Read로 읽고, 각 코드 블록 내용을 제목에 적힌 경로로 **고치지 않고 그대로** Write 도구로 저장한다(UTF-8, BOM 없음).
+   - `<SKILL_DIR>/reference/check-env.md` → `<TOOLS>/check-env.ps1`
+   - `<SKILL_DIR>/reference/scaffold.md` → `<TOOLS>/scaffold.ps1`, `<TOOLS>/template/go.mod`, `main.go`, `app.go`, `app_test.go`, `wails.json`
+   - `<SKILL_DIR>/reference/screenshot.md` → `<TOOLS>/screenshot.ps1`
+3. 사용자에게 이 폴더를 만들었다고 알린다. 앱 생성이 끝난 뒤 지워도 된다.
 
 ## 1. 빌드 환경 점검 (가장 먼저)
 
 HTML을 보기 전에 이 PC에 빌드 환경이 있는지부터 확인한다. Go가 없는 PC도 많다.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "<SKILL_DIR>/scripts/setup-windows.ps1"
+powershell -ExecutionPolicy Bypass -File "<TOOLS>/check-env.ps1"
 ```
 
-항목별로 `[OK]` / `[없음]` / `[부족]` / `[선택]` 줄이 나오고, 마지막 줄이 `READY` 또는 `MISSING: ...`이다.
+항목별로 `[OK]` / `[MISSING]` / `[OLD]` / `[OPTIONAL]` 줄이 나오고, 마지막 줄이 `READY` 또는 `MISSING: ...`이다.
 
 `READY`면 2단계로 간다. `MISSING: ...`이면:
 
 1. 출력된 항목별 줄을 그대로 보여주며 무엇이 없는지 알린다. 필요한 것: Go 1.26 이상(Wails v2.17.1이 요구), Wails CLI v2.17.1, WebView2 런타임, (설치 파일을 만들 때만) NSIS.
-2. **설치 명령을 직접 실행하지 않는다.** 플러그인 루트의 `README.md`(`<SKILL_DIR>/../../README.md`) "Prerequisites" 절을 읽고, 빠진 항목의 설치 방법을 사용자에게 보여준다. 사용자가 직접 설치한다.
+2. **설치 명령을 직접 실행하지 않는다.** 플러그인 루트의 `README.md`(`<SKILL_DIR>`에서 두 단계 위) "Prerequisites" 절을 읽고, 빠진 항목의 설치 방법을 사용자에게 보여준다. 사용자가 직접 설치한다.
 3. 사용자가 설치를 마쳤다고 하면 1단계를 다시 실행한다. `READY`면 2단계로 간다.
 4. 설치했는데도 `go`/`wails`가 `MISSING`이면 PATH 반영 문제다. 새 터미널(또는 Claude Code 재시작)을 요청한 뒤 다시 점검한다.
 
@@ -61,10 +70,10 @@ Rust, Visual Studio C++ 빌드 도구, Node.js는 필요 없다. `wails doctor`�
 ## 3. Wails 프로젝트 생성
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "<SKILL_DIR>/scripts/scaffold.ps1" -Src "<HTML폴더>" -Out "<출력폴더>" -Name "<앱이름>" [-Slug <exe이름>] [-Title "<창제목>"] [-Width 1024] [-Height 768]
+powershell -ExecutionPolicy Bypass -File "<TOOLS>/scaffold.ps1" -Src "<HTML폴더>" -Out "<출력폴더>" -Name "<앱이름>" [-Slug <exe이름>] [-Title "<창제목>"] [-Width 1024] [-Height 768]
 ```
 
-`-Slug`는 exe 파일 이름과 데이터 폴더(`%APPDATA%\<slug>`) 이름이다. 생략하면 `-Name`을 그대로 쓴다. 한글·공백 허용, Windows 파일 이름에 못 쓰는 문자(`\ / : * ? " < > |`)만 뺀다. 예: `-Name "한글 메모장"` → `build/bin/한글 메모장.exe`.
+`-Slug`는 exe 파일 이름과 데이터 폴더(`AppData\Roaming\<slug>`) 이름이다. 생략하면 `-Name`을 그대로 쓴다. 한글·공백 허용, Windows 파일 이름에 못 쓰는 문자(`\ / : * ? " < > |`)만 뺀다. 예: `-Name "한글 메모장"` → `build/bin/한글 메모장.exe`.
 
 결과 구조:
 ```
@@ -82,7 +91,7 @@ powershell -ExecutionPolicy Bypass -File "<SKILL_DIR>/scripts/scaffold.ps1" -Src
 `App`의 공개 메서드는 `window.go.main.App.<메서드>()`로 부르고 Promise를 돌려받는다. Wails 런타임 스크립트는 빌드된 앱이 `index.html`에 자동으로 넣는다. 예제로 들어 있는 메서드:
 
 ```js
-await window.go.main.App.SaveText('메모.txt', '내용');   // %APPDATA%\<slug>\메모.txt 에 저장
+await window.go.main.App.SaveText('메모.txt', '내용');   // AppData\Roaming\<slug>\메모.txt 에 저장
 const text = await window.go.main.App.LoadText('메모.txt'); // 없으면 ''
 const dir = await window.go.main.App.DataDir();
 ```
@@ -111,7 +120,7 @@ wails build       # build/bin/<slug>.exe (설치 없이 실행되는 단일 exe)
 
 화면 확인(추가 설치 없음. Windows 기본 .NET으로 앱 창을 PNG로 찍는다):
 ```powershell
-powershell -ExecutionPolicy Bypass -File "<SKILL_DIR>/scripts/screenshot.ps1" -Exe "<출력폴더>/build/bin/<slug>.exe" -Png "<저장경로>.png"
+powershell -ExecutionPolicy Bypass -File "<TOOLS>/screenshot.ps1" -Exe "<출력폴더>/build/bin/<slug>.exe" -Png "<저장경로>.png"
 ```
 1. 찍은 PNG를 Read 도구로 본다. 한글이 깨지지 않았는지, 레이아웃이 창 크기에 맞는지 확인한다.
 2. 디자인 문제가 보이면 `web/`을 고치고 다시 빌드해 찍는다. `/impeccable audit`도 돌린다.
@@ -131,13 +140,13 @@ wails build -nsis   # build/bin/<slug>-amd64-installer.exe
 
 ### 배포 시 알려줄 것 (기본 방침)
 
-- **사용자 데이터는 제거 후에도 남긴다.** 설치 파일로 앱을 제거해도 `%APPDATA%\<slug>`(SaveText로 저장한 파일)는 지우지 않는다. 재설치·업데이트 때 데이터를 잃지 않게 하려는 Windows 앱의 일반적인 동작이다. 완전히 지우려면 그 폴더를 직접 삭제하라고 알린다.
+- **사용자 데이터는 제거 후에도 남긴다.** 설치 파일로 앱을 제거해도 `AppData\Roaming\<slug>`(SaveText로 저장한 파일)는 지우지 않는다. 재설치·업데이트 때 데이터를 잃지 않게 하려는 Windows 앱의 일반적인 동작이다. 완전히 지우려면 그 폴더를 직접 삭제하라고 알린다.
 - **UPX 압축(`-upx`)은 쓰지 않는다.** exe가 몇 MB 줄지만 백신 오탐이 늘어난다.
 - **코드 서명은 하지 않는다.** 처음 실행할 때 SmartScreen이 "Windows의 PC 보호" 창을 띄울 수 있다. "추가 정보" → "실행"으로 연다고 알린다. 회사 배포라면 코드 서명 인증서를 따로 마련해야 한다.
 
 ## 문제 해결
 
-- `wails: command not found` / `'wails'은(는) ... 아닙니다`: `%USERPROFILE%\go\bin`이 PATH에 없다. 새 터미널을 열거나 전체 경로로 실행한다.
+- `wails: command not found` / `'wails'은(는) ... 아닙니다`: Go의 bin 폴더(`go env GOPATH` 아래 `bin`)가 PATH에 없다. 새 터미널을 열거나 전체 경로로 실행한다.
 - `go: go.mod requires go >= 1.26.0`: Go가 낮다. README "Prerequisites"대로 사용자가 Go를 올린 뒤 1단계로 다시 점검한다.
 - 설치 후에도 `go version`이 옛 버전: PATH에서 옛 Go가 앞에 있다. 새 터미널을 열고, 그래도 같으면 옛 Go를 제거하도록 안내한다.
 - `go mod tidy` 실패 / 빌드 중 모듈 다운로드 실패: 인터넷·사내 프록시 문제. 재시도하거나, 사용자에게 사내 Go 모듈 프록시(GOPROXY) 설정을 확인하도록 안내한다.
